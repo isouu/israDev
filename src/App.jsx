@@ -1,0 +1,214 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import "./index.css";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { AuthProvider } from "./context/AuthProvider.jsx";
+import Hero from "./sections/Hero/Hero";
+import About from "./sections/About";
+import Skills from "./sections/Skills";
+import Projects from "./sections/Projects";
+import Contact from "./sections/Contact";
+import AdminDashboard from "./pages/AdminDashboard";
+
+const CURRENT_YEAR = new Date().getFullYear();
+
+function PortfolioApp() {
+  const portfolioRef = useRef(null);
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== "undefined" ? window.location.pathname : "/"
+  );
+
+  useEffect(() => {
+    function handlePopState() {
+      setPathname(window.location.pathname);
+    }
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useLayoutEffect(() => {
+    const root = portfolioRef.current;
+    if (
+      !root ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      return undefined;
+    }
+
+    const selector = "h1,h2,h3,h4,p,li,button,a,span";
+    function isRevealTarget(element) {
+        const isHeading = /^H[1-4]$/.test(element.tagName);
+        const directSpans = Array.from(element.children).filter(
+          (child) => child.tagName === "SPAN"
+        );
+        const headingUsesLines =
+          isHeading &&
+          directSpans.length > 1 &&
+          directSpans.length === element.children.length;
+
+        if (headingUsesLines) {
+          return false;
+        }
+
+        const ancestor = element.parentElement?.closest(selector);
+        if (!ancestor) {
+          return true;
+        }
+
+        return (
+          element.tagName === "SPAN" &&
+          element.parentElement === ancestor &&
+          /^H[1-4]$/.test(ancestor.tagName) &&
+          Array.from(ancestor.children).filter(
+            (child) => child.tagName === "SPAN"
+          ).length > 1
+        );
+    }
+
+    const siblingDelays = new Map();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.dataset.scrollReveal = "visible";
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
+    );
+
+    function observeTargets(elements) {
+      elements.filter(isRevealTarget).forEach((element) => {
+        if (element.dataset.scrollReveal === "visible") {
+          return;
+        }
+        if (element.dataset.scrollReveal !== "pending") {
+          const parent = element.parentElement;
+          const siblingIndex =
+            siblingDelays.get(parent) ||
+            Array.from(parent.children).filter((child) =>
+              child.hasAttribute("data-scroll-reveal")
+            ).length;
+          siblingDelays.set(parent, siblingIndex + 1);
+          element.dataset.scrollReveal = "pending";
+          element.style.setProperty(
+            "--scroll-reveal-delay",
+            `${Math.min(siblingIndex * 80, 320)}ms`
+          );
+        }
+        observer.observe(element);
+      });
+    }
+
+    observeTargets(Array.from(root.querySelectorAll(selector)));
+
+    const mutations = new MutationObserver((records) => {
+      const addedElements = [];
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (node.nodeType !== 1) {
+            return;
+          }
+          if (node.matches(selector)) {
+            addedElements.push(node);
+          }
+          addedElements.push(...node.querySelectorAll(selector));
+        });
+      });
+      observeTargets(addedElements);
+    });
+    mutations.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, [pathname]);
+
+  function navigateTo(nextPath) {
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, "", nextPath);
+      setPathname(nextPath);
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  }
+
+  if (pathname.startsWith("/admin")) {
+    return <AdminDashboard onNavigateHome={() => navigateTo("/")} />;
+  }
+
+  return (
+    <div
+      ref={portfolioRef}
+      className="relative isolate overflow-x-clip"
+    >
+      {/* Subtle ambient corner lights */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div
+          className="absolute -top-32 -left-32 h-[420px] w-[420px] rounded-full opacity-35 blur-[120px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--glow-soft-violet), var(--purple-deep-violet) 55%, transparent 75%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-36 -right-36 h-[460px] w-[460px] rounded-full opacity-35 blur-[130px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--glow-smoky-lavender), var(--purple-dark-royal) 55%, transparent 75%)",
+          }}
+        />
+        <div
+          className="hidden md:block absolute top-1/2 -right-40 h-[360px] w-[360px] -translate-y-1/2 rounded-full opacity-20 blur-[120px]"
+          style={{
+            background:
+              "radial-gradient(circle, var(--glow-soft-violet), transparent 72%)",
+          }}
+        />
+      </div>
+
+      <div id="home">
+        <Hero />
+      </div>
+      <main>
+        <About />
+        <Skills />
+        <Projects />
+        <Contact />
+      </main>
+      <footer className="border-t border-[color:var(--border-subtle-silver)]/25 px-5 py-8 text-center text-xs text-[color:var(--text-muted-silver)]">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 sm:flex-row">
+          <p>© {CURRENT_YEAR} IsraDev. All rights reserved.</p>
+          <a
+            href="#home"
+            className="text-[color:var(--text-soft-silver)] transition-colors hover:text-[color:var(--text-pure-white)]"
+          >
+            Back to top
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <PortfolioApp />
+      </AuthProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default App;

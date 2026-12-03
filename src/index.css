@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  /* ===== Backgrounds ===== */
+  --bg-black-plum: #08020f;
+  --bg-deep-black-purple: #140522;
+  --bg-dark-purple: #1C0830;
+  --bg-midnight-aubergine: #180830;
+
+  /* ===== Primary purples ===== */
+  --purple-dark-royal: #22053c;
+  --purple-deep-violet: #1f0b4d;
+  --purple-muted: #291952;
+
+  /* ===== Light and glow ===== */
+  --glow-smoky-lavender: #6c4d8b;
+  --glow-soft-violet: #9671b8;
+  --glow-pale-lavender: #bba3d0;
+  --glow-soft-silver: #d7d6d9;
+
+  /* ===== Text ===== */
+  --text-silver-white: #e6e3eb;
+  --text-soft-silver: #c5c1cc;
+  --text-muted-silver: #96919f;
+  --text-pure-white: #ffffff;
+  --gradient-text: linear-gradient(135deg, #7e5eb8, #bba3d0, #e6e3eb);
+
+  /* ===== Borders and glass ===== */
+  --border-glass: #70518a;
+  --border-subtle-silver: #51465d;
+  --glass-dark: #1c0d2b;
+  --glass-purple: rgba(41, 7, 71, 0.35);
+
+  /* ===== Gradients ===== */
+  --gradient-primary: linear-gradient(135deg, #290747, #502477, #9671b8);
+  --gradient-dark-bg: linear-gradient(180deg, #08020f, #140522, #1c0830);
+  --gradient-silver: linear-gradient(135deg, #96919f, #e6e3eb, #ffffff);
+
+  /* ===== Effects ===== */
+  --shadow-glow: 0 0 30px rgba(150, 113, 184, 0.35);
+  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  --blur-glass: blur(16px);
+  --radius-card: 16px;
+  --radius-button: 12px;
+
+  /* ===== Fonts ===== */
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* ===== Font sizes (mobile first) ===== */
+  --fs-hero: 40px;
+  --fs-section: 32px;
+  --fs-card-title: 20px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-nav: 14px;
+
+  /* ===== Base ===== */
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text-soft-silver);
+  background: var(--bg-black-plum);
+  color-scheme: dark;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Responsive font sizes */
+@media (min-width: 768px) {
+  :root {
+    --fs-hero: 56px;
+    --fs-section: 36px;
+    --fs-card-title: 22px;
+    --fs-nav: 15px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --fs-hero: 64px;
+    --fs-section: 42px;
+    --fs-card-title: 24px;
+    --fs-nav: 16px;
+  }
+}
+
+/* ===== Global styles ===== */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-attachment: fixed;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  margin: 0;
+}
+
+
+h2 {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+h3 {
+  font-size: var(--fs-card-title);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0;
+}
+
+a:hover {
+  color: var(--glow-soft-violet);
+}
+
+button {
+  font-family: var(--font-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+::selection {
+
+  color: var(--text-pure-white);
+}
+[data-scroll-reveal] {
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--scroll-reveal-delay, 0ms);
+}
+
+[data-scroll-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+[data-scroll-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spin-ring {
+  to { --angle: 360deg; }
+}
+
+.ring-wrap {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius-button);
+}
+
+/* halo behind the button */
+.ring-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle), #290747, #575559, #7d7b7f, #9671b8, #290747);
+  filter: blur(14px);
+  opacity: 0.6;
+  animation: spin-ring 4s linear infinite;
+}
+
+/* turning ring on the edge */
+.ring-button {
+  position: relative;
+}
+
+.ring-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle), #290747, #290747, #6f5a81, #a7a2ab, #290747);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spin-ring 4s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-wrap::after,
+  .ring-button::before {
+    animation: none;
+  }
+}
